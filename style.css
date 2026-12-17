@@ -1,0 +1,90 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;font-family:Georgia,serif}
+body{display:grid;place-items:center}
+#stage{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;overflow:hidden;background:#000;touch-action:none;user-select:none}
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .8s}
+.scene.on{opacity:1;pointer-events:auto}
+.scene svg{width:100%;height:100%;display:block}
+.hit,.hand{cursor:pointer}
+.drag{cursor:grab;touch-action:none}.grab{cursor:grabbing}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12) rotate(6deg)}}
+.halo{transform-box:fill-box;transform-origin:center;animation:pulse 3s ease-in-out infinite}
+
+/* personaje */
+.legL,.legR,.armL,.armR{transform-box:fill-box;transform-origin:50% 0}
+@keyframes leg{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+.s1.on .walker{animation:walk 3.4s cubic-bezier(.25,.6,.5,1) both}
+@keyframes walk{from{transform:translateX(-640px)}}
+.s1.on .legL,.s1.on .armR{animation:leg .34s 10 alternate}
+.s1.on .legR,.s1.on .armL{animation:leg .34s 10 alternate-reverse}
+.tear{animation:tear 1.8s infinite}
+@keyframes tear{0%{transform:translateY(0);opacity:1}100%{transform:translateY(22px);opacity:0}}
+
+/* escena 3 */
+.jug{transform-box:fill-box;transform-origin:center;transition:transform .6s}
+.s3.pour .jug{transform:rotate(-55deg)}
+.drops{opacity:0}.s3.pour .drops{opacity:1}
+.dr{animation:fall .6s 1.2s infinite both}
+.s3:not(.pour) .dr{animation:none}
+@keyframes fall{from{transform:translateY(0);opacity:1}to{transform:translateY(34px);opacity:0}}
+.shake{transform-box:fill-box;transform-origin:center}
+.s3.pour .shake{animation:shk .14s 1.6s 14 alternate}
+@keyframes shk{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+#time{position:absolute;inset:0;background:#0b1020;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .7s}
+#time.on{opacity:1}
+.clock{width:120px;height:120px;border:6px solid #ffe9a0;border-radius:50%;position:relative}
+.clock i{position:absolute;left:50%;bottom:50%;width:5px;background:#ffe9a0;border-radius:3px;transform-origin:50% 100%;margin-left:-2px;height:42px;animation:spin .9s linear infinite}
+.clock i+i{height:30px;animation-duration:10.8s}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* escena 4 */
+.sashL,.sashR{transform-box:fill-box;transition:transform 1s;transform:scaleX(.22)}
+.sashL{transform-origin:0 50%}.sashR{transform-origin:100% 50%}
+.s4.shut .sashL,.s4.shut .sashR{transform:scaleX(1)}
+.swing{animation:sw 3s ease-in-out infinite}
+@keyframes sw{50%{transform:rotate(3deg)}}
+.flake{animation:snow linear infinite}
+@keyframes snow{from{transform:translateY(-20px)}to{transform:translateY(480px)}}
+
+/* escena 5 */
+.stem{stroke-dasharray:190;stroke-dashoffset:190}
+.s5.on .stem{animation:draw 1.6s .4s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.bloom{transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.s5.on .bloom{animation:bloom 1.6s 1.8s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes bloom{to{transform:scale(1)}}
+
+/* escena 6 y poema */
+#poemBtn{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity 1.2s;padding:.7em 1.6em;font:inherit;font-size:clamp(14px,2.2vw,22px);color:#3a2a10;background:#ffe27a;border:3px solid #222;border-radius:30px;cursor:pointer}
+#poemBtn.show{opacity:1;pointer-events:auto}
+#poem{position:absolute;inset:0;background:rgba(18,14,38,.96);overflow:auto;display:flex;animation:fade 1s}
+@keyframes fade{from{opacity:0}}
+.paper{margin:auto;padding:5vh 6vw;max-width:34em;color:#fbf3dc;font-size:clamp(14px,2.2vw,21px);line-height:1.6;text-align:center}
+.paper p{margin:0 0 1.1em}
+#again{font:inherit;color:#ffe27a;background:none;border:2px solid #ffe27a;border-radius:20px;padding:.4em 1.2em;cursor:pointer}
+
+/* pista de luz */
+#hint{position:absolute;width:15%;aspect-ratio:1;margin:-7.5% 0 0 -7.5%;border-radius:50%;background:radial-gradient(#fff8c8cc,#fff8c800 70%);pointer-events:none;opacity:0;transition:opacity 1.2s}
+#hint.show{opacity:1;animation:pulse 2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.pulse,.swing,.halo{animation:none}}
+
+.leaf{opacity:0}.s5.on .leaf{animation:lf 1s 1.4s forwards}@keyframes lf{to{opacity:1}}
+
+/* volumen: sombras, luz, viñeta, grano y cámara */
+.scene svg>g:not(#snow),.scene svg>use:not([href^="#bg"]){filter:url(#sh)}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 40%,transparent 55%,rgba(10,8,30,.45)),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#motes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#motes i{position:absolute;border-radius:50%;background:#fff8c8;box-shadow:0 0 8px 3px #fff3a088;opacity:0;animation:mote linear infinite}
+@keyframes mote{0%{opacity:0;transform:translate(0,0)}20%{opacity:.8}100%{opacity:0;transform:translate(30px,-90px)}}
+.scene.on svg{animation:cam 16s ease-in-out infinite alternate}
+@keyframes cam{to{transform:scale(1.035)}}
+#m3,.s6 [data-man]{transform-box:fill-box;transform-origin:50% 100%;animation:br 2.6s ease-in-out infinite}
+@keyframes br{50%{transform:scaleY(1.025)}}
+@media(prefers-reduced-motion:reduce){.scene.on svg,#m3,.s6 [data-man],#motes i{animation:none}}
+
+/* la mano aparece cuando la flor termina de abrir (1.8s + 1.6s) */
+#hand{opacity:0}
+.s5.on #hand{animation:handin .9s 3.5s ease-out forwards}
+@keyframes handin{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}
